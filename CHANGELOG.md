@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-02
+
+### Security
+- Upgraded the development build and test tooling to clear all open Dependabot alerts (none of this ships in the app itself):
+  - vite 7.3.8: GHSA-587h-7wmj-h5pm, GHSA-4w7w-66w2-5vf9, GHSA-698v-4r3x-3vcv, GHSA-9jrq-w75r-8gcw, GHSA-fx2h-pf6j-xcff, GHSA-r825-w8mm-5pxw, GHSA-rq7h-c2jc-7f22, GHSA-v6wh-96g9-6wx3.
+  - esbuild 0.28 (via vite): GHSA-67mh-4wv8-2f99.
+  - vitest and @vitest/mocker 5.1.2: GHSA-5xrq-8626-4rwp, GHSA-82fw-gwwq-j7x9, GHSA-qxg6-89mg-rqv8.
+  - tinypool (GHSA-5gmw-xhrv-c9v3, GHSA-85c8-ppgw-ccpr): no longer installed, since Vitest 5 does not use it.
+  - vite-plugin-pwa 1.3.0 and @vitejs/plugin-react 5.
+- Pinned the service-worker build's transitive `glob` to 14.0.7 with npm `overrides`. That brings in minimatch 11.0.10 (GHSA-g3hv-75wg-m249) and fixes glob GHSA-3g3m-2fjr-6pw4. The offline precache list is unchanged.
+
 ## [1.4.0] - 2026-11-27
 
 ### Added
@@ -65,7 +76,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Offline support, light and dark mode, responsive layout.
 - GitHub Actions workflow that tests, builds and deploys to GitHub Pages.
 
-[Unreleased]: https://github.com/lance6x5/pto-planner/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/lance6x5/pto-planner/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/lance6x5/pto-planner/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/lance6x5/pto-planner/compare/v1.3.1...v1.4.0
 [1.3.1]: https://github.com/lance6x5/pto-planner/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/lance6x5/pto-planner/compare/v1.2.0...v1.3.0
