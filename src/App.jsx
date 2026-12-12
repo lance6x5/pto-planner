@@ -13,6 +13,7 @@ import Feedback from './components/Feedback.jsx';
 import VisitCounter from './components/VisitCounter.jsx';
 import StudioCredit from './components/StudioCredit.jsx';
 import { APP_VERSION } from './lib/feedback.js';
+import { UndoIcon } from './components/Icons.jsx';
 
 const NAV = [
   { route: 'plan', label: 'Plan' },
@@ -30,7 +31,7 @@ export default function App() {
   const [profiles, setProfiles] = useState([]);
   const [activeId, setActiveId] = useState(null);
   const [loaded, setLoaded] = useState(false);
-  const [status, setStatus] = useState('');
+  const [toast, setToast] = useState({ msg: '', undo: null, n: 0 });
   const dirty = useRef(new Set());
 
   // Initial load from IndexedDB.
@@ -82,10 +83,23 @@ export default function App() {
     [activeId]
   );
 
-  const announce = useCallback((msg) => {
-    setStatus(msg);
-    setTimeout(() => setStatus((s) => (s === msg ? '' : s)), 4000);
+  /** Show a status message. Pass the profile as it was before a change to offer Undo. */
+  const toastCount = useRef(0);
+  const announce = useCallback((msg, undo = null) => {
+    const n = ++toastCount.current;
+    setToast({ msg, undo, n });
+    setTimeout(() => setToast((cur) => (cur.n === n ? { msg: '', undo: null, n } : cur)), undo ? 8000 : 4000);
   }, []);
+
+  /** Put a profile back exactly as it was (Undo). */
+  const restore = useCallback(
+    (snapshot) => {
+      dirty.current.add(snapshot.id);
+      setProfiles((ps) => ps.map((p) => (p.id === snapshot.id ? snapshot : p)));
+      announce('Undone.');
+    },
+    [announce]
+  );
 
   const addProfile = useCallback(async (p) => {
     const np = normalizeProfile(p);
@@ -147,7 +161,7 @@ export default function App() {
       </a>
       <header className="app-header">
         <div className="brand">
-          <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width="36" height="36" />
+          <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width="40" height="40" />
           <div>
             <h1>Bridgewise</h1>
             <p className="tagline">Bridge the gaps. Maximize your time off.</p>
@@ -155,7 +169,7 @@ export default function App() {
         </div>
         {profiles.length > 0 && (
           <label className="profile-switch">
-            <span className="visually-hidden">Active profile</span>
+            <span className="field-label">Profile</span>
             <select value={activeId || ''} onChange={(e) => setActiveId(e.target.value)}>
               {profiles.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -180,7 +194,7 @@ export default function App() {
 
       <main id="main" tabIndex={-1}>
         {!loaded || !profile ? (
-          <p>Loading…</p>
+          <p className="loading" role="status">Loading your plan…</p>
         ) : view === 'share' ? (
           <ShareImport code={route[1]} profile={profile} update={update} addProfile={addProfile} announce={announce} />
         ) : view === 'setup' ? (
@@ -202,8 +216,15 @@ export default function App() {
         )}
       </main>
 
-      <div className="toast" role="status" aria-live="polite">
-        {status}
+      <div className={`toast${toast.msg ? ' is-open' : ''}`}>
+        <p className="toast-msg" role="status" aria-live="polite">
+          {toast.msg}
+        </p>
+        {toast.msg && toast.undo && (
+          <button type="button" className="toast-undo" onClick={() => restore(toast.undo)}>
+            <UndoIcon size={18} /> Undo
+          </button>
+        )}
       </div>
       <footer className="app-footer">
         <Feedback />

@@ -166,6 +166,12 @@ describe('accepting', () => {
     expect(summarize(next).ptoUsed).toBe(s.ptoUsed);
   });
 
+  it('gives accepted breaks an empty half-day list so the plan renders right away', () => {
+    const p = base({ holidays: usFederalHolidays(2027) });
+    const s = suggest(p).suggestions[0];
+    expect(acceptSuggestion(p, s).accepted[0].halfDates).toEqual([]);
+  });
+
   it('refuses to exceed the balance', () => {
     const p = base({ balance: 1 });
     expect(() => acceptSuggestion(p, { id: 'x', start: '2027-03-01', end: '2027-03-07', ptoDates: [], ptoUsed: 5, daysOff: 9 })).toThrow();

@@ -30,16 +30,16 @@ function describe(day, kind) {
 }
 
 const LEGEND = [
-  ['weekend', 'Weekend / non-working'],
+  ['weekend', 'Weekend / day off'],
   ['holiday', 'Holiday'],
   ['suggested', 'Suggested PTO'],
-  ['accepted', 'Accepted PTO'],
+  ['accepted', 'Booked PTO'],
   ['half', 'Half-day PTO'],
   ['blackout', 'Blackout'],
   ['must', 'Must include']
 ];
 
-function Calendar({ year, days, suggestedDates, highlight, onDayClick }) {
+function Calendar({ year, days, suggestedDates, highlight, onDayClick, brush, brushes, onBrush }) {
   const byIso = useMemo(() => new Map(days.map((d) => [d.iso, d])), [days]);
   const [focusIso, setFocusIso] = useState(`${year}-01-01`);
   const gridRef = useRef(null);
@@ -70,7 +70,28 @@ function Calendar({ year, days, suggestedDates, highlight, onDayClick }) {
 
   return (
     <section className="panel calendar-panel" aria-labelledby="cal-heading">
-      <h2 id="cal-heading">{year} calendar</h2>
+      <div className="section-head cal-head">
+        <h2 id="cal-heading">{year} calendar</h2>
+        <label className="brush-select">
+          <span>Tapping a day</span>
+          <select value={brush} onChange={(e) => onBrush(e.target.value)}>
+            {brushes.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {brush !== 'select' && (
+        <p className={`brush-hint brush-hint-${brush}`} role="status">
+          <span className={`swatch day-${brushes.find((b) => b.id === brush)?.swatch}`} aria-hidden="true" />
+          {brushes.find((b) => b.id === brush)?.hint}
+          <button type="button" className="link-button" onClick={() => onBrush('select')}>
+            Done
+          </button>
+        </p>
+      )}
       <ul className="legend" aria-label="Legend">
         {LEGEND.map(([k, label]) => (
           <li key={k}>
@@ -85,7 +106,7 @@ function Calendar({ year, days, suggestedDates, highlight, onDayClick }) {
           const first = new Date(Date.UTC(year, mi, 1)).getUTCDay();
           const count = daysInMonth(year, month);
           return (
-            <div className="month" key={name} role="group" aria-label={`${name} ${year}`}>
+            <div className="month" key={name} id={`month-${month}`} role="group" aria-label={`${name} ${year}`}>
               <h3 className="month-name">{name}</h3>
               <div className="weekdays" aria-hidden="true">
                 {WEEKDAY_SHORT.map((w) => (

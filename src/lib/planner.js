@@ -302,19 +302,28 @@ export function summarize(profile, days = buildDays(profile)) {
   };
 }
 
-/** Turn a suggestion into an accepted entry (validated against the balance). */
+/**
+ * Turn a suggestion into an accepted entry (validated against the balance).
+ * A suggestion that extends an already-booked break (they overlap) is merged with it into one
+ * entry, so the plan never lists the same days twice.
+ */
 export function acceptSuggestion(profile, suggestion) {
   const remaining = remainingBalance(profile);
   if (suggestion.ptoUsed > remaining + 1e-9) {
     throw new Error('Not enough PTO balance for this break.');
   }
+  const current = profile.accepted || [];
+  const merged = current.filter((a) => overlaps(a, suggestion) && !(a.halfDates || []).length);
+  const start = [suggestion.start, ...merged.map((a) => a.start)].sort()[0];
+  const end = [suggestion.end, ...merged.map((a) => a.end)].sort().pop();
   const entry = {
     id: suggestion.id,
-    start: suggestion.start,
-    end: suggestion.end,
-    ptoDates: [...suggestion.ptoDates],
-    ptoUsed: suggestion.ptoUsed,
-    daysOff: suggestion.daysOff
+    start,
+    end,
+    ptoDates: [...new Set([...suggestion.ptoDates, ...merged.flatMap((a) => a.ptoDates || [])])].sort(),
+    halfDates: [],
+    ptoUsed: suggestion.ptoUsed + merged.reduce((n, a) => n + (Number(a.ptoUsed) || 0), 0),
+    daysOff: merged.length ? diffDays(start, end) + 1 : suggestion.daysOff
   };
-  return { ...profile, accepted: [...(profile.accepted || []), entry] };
+  return { ...profile, accepted: [...current.filter((a) => !merged.includes(a)), entry] };
 }

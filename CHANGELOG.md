@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-11
+
+### Changed
+- New look: Bridgewise now dresses like an airline. Navy livery header with a signal-orange stripe, white boarding passes on pale grey by day, and a night-terminal theme in dark mode. Text is set in B612 and the board, dates and codes in B612 Mono; both fonts ship with the app, so nothing loads from the internet.
+- Every suggested break is a boarding pass: departure and return dates, PTO used, free days gained, its value (days off per PTO day), the holiday it bridges ("Via"), and a perforated stub with Book and Dismiss. Booking tears the stub off.
+- Suggestions are split into the **Recommended plan** (first five shown, "Show all" for the rest) and **Standby** options (first four shown), instead of one long list of identical cards.
+- Accepted breaks are now **Booked** tickets at the top of the plan, each with a one-tap remove.
+- The strategy choice is a two-way **Long weekends / Big vacations** switch, and the calendar's click action is a single "Tapping a day" menu with a hint bar while you paint holidays, blackouts or PTO days.
+- "Show on calendar" on a pass highlights the break and scrolls the calendar to its month. On wide screens the calendar stays in view while you scroll the passes.
+- On phones the plan leads with the board and the passes; the calendar follows.
+- Clearer messages: booking, dismissing and removing name the dates, and errors say how to fix them.
+
+### Added
+- **Departure board:** a split-flap board of the year's booked and suggested breaks, with PTO left, total days off, longest break and days until the next break. The letters flip when the plan changes (they change instantly if your device asks for reduced motion).
+- **Book all:** book the whole recommended plan in one tap.
+- **Undo:** booking, booking all, dismissing and removing a break can be undone from the message that appears.
+- **Copy itinerary:** copies your booked breaks as plain text, ready to paste into a message or a leave request. "Add to calendar" downloads the .ics file right from the board.
+- **Pre-flight check:** on first use, a short check of the PTO balance, workweek and holidays the app assumed, with the balance editable in place.
+
+### Fixed
+- Accepting a suggestion no longer blanks the page (the app crashed until it was reloaded).
+- Booking a pass that extends a break you already booked now merges the two into one ticket instead of listing the same days twice.
+
+### Technical
+- Fonts: `src/fonts/` (B612 and B612 Mono, latin, 400 and 700), listed with checksums and licence in `THIRD-PARTY-NOTICES.md`; the offline cache now includes `.woff2` files.
+- New `src/lib/itinerary.js` (board rows, book all, itinerary text) with unit tests in `tests/itinerary.test.js`.
+- Saved profiles, settings and backups are unchanged and load as before.
+
 ## [1.4.1] - 2026-12-02
 
 ### Security

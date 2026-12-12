@@ -25,8 +25,11 @@ It runs entirely in your browser (React + Vite) and is hosted on GitHub Pages. T
   - *One or two big vacations:* finds the longest single break, or the best pair of breaks.
   - Must-include dates are covered first. Recommended picks never add up to more than the remaining balance.
   - Breaks can cross a year boundary (Dec 31 → Jan 1). Leap years are handled.
-- **Full-year calendar:** color-coded for weekends, holidays, suggested PTO, accepted PTO, half days, blackout dates, and must-include dates. Clicking a suggestion highlights it on the calendar. A "click action" brush lets you paint holidays, blackout dates, must-include dates, or full/half PTO days onto the calendar.
-- **Accept / Dismiss** on each suggestion. The summary panel updates live: total days off, PTO used, PTO remaining, and longest break.
+- **Full-year calendar:** color-coded for weekends, holidays, suggested PTO, accepted PTO, half days, blackout dates, and must-include dates. "Show on calendar" on a pass highlights it and scrolls to its month. A "Tapping a day" menu lets you paint holidays, blackout dates, must-include dates, or full/half PTO days onto the calendar.
+- **Boarding passes:** each suggestion is a pass with its dates, PTO used, free days gained, value (days off per PTO day) and the holiday it bridges. **Book** or **Dismiss** each one, or **Book all** for the whole recommended plan. Booking, dismissing and removing can be undone.
+- **Departure board:** a split-flap board of the year's booked and suggested breaks, with PTO left, total days off, longest break and days until the next break (letters flip when the plan changes; instant with reduced motion).
+- **Copy itinerary:** copy your booked breaks as plain text for a message or leave request.
+- **Pre-flight check:** on first use, confirm the PTO balance, workweek and holidays the app assumed.
 - **Profiles:** save named calendar profiles (e.g. "UHG 2027", "Spouse's company 2027") in IndexedDB.
 - **Sharing:** share a profile's holiday list as a URL. The list is compressed with lz-string into the hash (`#/share/...`), so nothing is uploaded.
 - **Export:** download the accepted plan as an `.ics` file for Outlook or Google Calendar.
@@ -83,10 +86,11 @@ If you fork the repo under a different name, change `base` in `vite.config.js` (
 
 ```
 src/
-  lib/          pure logic: dates, holidays, planner (algorithm), ics, share, profile, storage
-  components/   React views: PlanView, Calendar, Suggestions, Summary, SetupView, DataView, ShareImport
+  lib/          pure logic: dates, holidays, planner (algorithm), itinerary, ics, share, profile, storage
+  components/   React views: PlanView, DepartureBoard, Calendar, Suggestions (boarding passes), Summary (booked tickets), SetupView, DataView, ShareImport, Icons
+  fonts/        B612 and B612 Mono (woff2, SIL OFL 1.1; see THIRD-PARTY-NOTICES.md)
   App.jsx       state + hash routing (#/plan, #/setup, #/data, #/share/<code>)
-tests/          Vitest unit tests (algorithm, parsing, observed holidays, ics, share, feedback, visits)
+tests/          Vitest unit tests (algorithm, itinerary, parsing, observed holidays, ics, share, feedback, visits)
 ```
 
 ## How the algorithm works
@@ -101,7 +105,7 @@ Bridgewise is **source-available**, not open source in the OSI sense. It is lice
 - **Commercial use needs a separate license:** this includes selling it, hosting it as a paid service, or using it inside a business product. Commercial licenses are available from Silverlight DevTech; to ask, open a [GitHub issue on this repo](https://github.com/lance6x5/pto-planner/issues).
 - **Redistribution:** anyone who shares a copy must keep [LICENSE.md](LICENSE.md) and its `Required Notice:` line.
 
-Third-party dependencies keep their own licenses.
+Third-party dependencies and the bundled fonts keep their own licenses (see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)).
 
 ## Trademarks
 

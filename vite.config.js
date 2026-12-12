@@ -20,8 +20,8 @@ export default defineConfig({
         name: 'Bridgewise — Bridge the gaps. Maximize your time off.',
         short_name: 'Bridgewise',
         description: 'Bridgewise plans PTO around weekends and holidays to maximize consecutive days off.',
-        theme_color: '#0f766e',
-        background_color: '#ffffff',
+        theme_color: '#0b2a55',
+        background_color: '#e8ecf1',
         display: 'standalone',
         start_url: '/pto-planner/',
         scope: '/pto-planner/',
@@ -33,7 +33,7 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,woff2}'],
         navigateFallback: 'index.html',
         // Never cache the anonymous visit counter (cross-origin, see src/lib/visits.js).
         runtimeCaching: [
